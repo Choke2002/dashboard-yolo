@@ -1,9 +1,23 @@
-venv/
+# Python
 __pycache__/
 *.pyc
-*.log
-nohup.out
-*.pt
-*.mp4
-*.avi
+
+# Virtual env
+venv/
+
+# Secrets
 .env
+
+# Database
+*.db
+people_count.db
+
+# AI models
+*.pt
+
+# Logs
+*.log
+
+# OS / Editor
+.DS_Store
+.vscode/

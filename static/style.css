@@ -1,0 +1,21 @@
+body {
+    font-family: Arial, sans-serif;
+    background: #111;
+    color: white;
+    text-align: center;
+}
+
+video {
+    display: none;
+}
+
+img {
+    margin-top: 20px;
+    max-width: 90%;
+    border: 3px solid #00ff88;
+    border-radius: 12px;
+}
+
+#status {
+    color: #00ff88;
+}
