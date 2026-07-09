@@ -1,179 +1,300 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>People Counting Dashboard</title>
+    <title>People AI Dashboard</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <style>
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
             margin: 0;
-            background: #0b0f14;
+            background: #070b10;
             color: white;
             font-family: Arial, sans-serif;
+            padding-bottom: 76px;
         }
 
-        .dashboard {
+        .app {
             max-width: 1100px;
             margin: auto;
             padding: 14px;
         }
 
-        .header {
-            background: #121923;
-            border: 1px solid #223044;
-            border-radius: 16px;
-            padding: 14px;
+        .top {
+            background: #111923;
+            border: 1px solid #203149;
+            border-radius: 18px;
+            padding: 16px;
             margin-bottom: 12px;
         }
 
-        h1 {
-            font-size: 26px;
-            margin: 0 0 10px 0;
-            text-align: center;
+        .brand {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
         }
 
-        #status {
+        .brand h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .status-dot {
             color: #00ff66;
-            font-size: 18px;
-            text-align: center;
-            margin-bottom: 12px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        #thaiTime {
+            margin-top: 8px;
+            color: #00ccff;
+            font-size: 15px;
         }
 
         .stats {
             display: grid;
             grid-template-columns: repeat(5, 1fr);
             gap: 8px;
+            margin-bottom: 12px;
         }
 
         .card {
-            background: #0f1722;
-            border: 1px solid #26384f;
-            border-radius: 14px;
-            padding: 10px 6px;
+            background: #111923;
+            border: 1px solid #203149;
+            border-radius: 16px;
+            padding: 12px 6px;
             text-align: center;
-            font-size: 14px;
+        }
+
+        .card .label {
+            color: #9fb3c8;
+            font-size: 13px;
+            margin-bottom: 6px;
         }
 
         .card span {
             display: block;
-            font-size: 24px;
+            font-size: 30px;
             font-weight: bold;
-            margin-top: 5px;
         }
 
         .blue { color: #00ccff; }
         .green { color: #00ff66; }
         .red { color: #ff5555; }
 
-        .toolbar {
+        .camera-box {
+            background: #111923;
+            border: 1px solid #203149;
+            border-radius: 18px;
+            padding: 12px;
+        }
+
+        .camera-head {
             display: flex;
-            justify-content: center;
-            margin: 12px 0;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+            color: #9fb3c8;
+        }
+
+        .live {
+            color: #00ff66;
+            font-weight: bold;
+            font-size: 13px;
         }
 
         button {
-            font-size: 17px;
-            padding: 11px 18px;
-            border-radius: 12px;
             border: none;
             background: #00ccff;
             color: #000;
+            border-radius: 12px;
+            padding: 10px 14px;
             font-weight: bold;
+            font-size: 14px;
         }
 
-        .camera-box {
-            background: #121923;
-            border: 1px solid #223044;
-            border-radius: 18px;
-            padding: 10px;
-        }
-
-        .camera-title {
-            font-size: 16px;
-            color: #9fb3c8;
-            margin: 4px 0 10px 4px;
-        }
-
-        video, canvas {
-            display: none;
-        }
+        video, canvas { display: none; }
 
         #result {
             width: 100%;
+            display: block;
             border: 3px solid #00ff66;
             border-radius: 14px;
-            display: block;
         }
 
-        @media (max-width: 600px) {
-            .dashboard {
-                padding: 10px;
+        .bottom-nav {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #111923;
+            border-top: 1px solid #203149;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            z-index: 99;
+        }
+
+        .bottom-nav a {
+            text-align: center;
+            color: #9fb3c8;
+            text-decoration: none;
+            padding: 10px 4px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .bottom-nav a.active {
+            color: #00ccff;
+        }
+
+        @media (min-width: 900px) {
+            body { padding-bottom: 0; }
+
+            .app {
+                display: grid;
+                grid-template-columns: 240px 1fr;
+                gap: 16px;
             }
 
-            h1 {
+            .side {
+                background: #111923;
+                border: 1px solid #203149;
+                border-radius: 18px;
+                padding: 18px;
+                height: fit-content;
+                position: sticky;
+                top: 14px;
+            }
+
+            .side-logo {
+                font-size: 24px;
+                font-weight: bold;
+                color: #00ccff;
+                margin-bottom: 24px;
+            }
+
+            .side a {
+                display: block;
+                color: #c9d6e2;
+                text-decoration: none;
+                padding: 13px;
+                border-radius: 12px;
+                font-weight: bold;
+                margin-bottom: 8px;
+            }
+
+            .side a.active {
+                background: #0b1119;
+                color: #00ccff;
+            }
+
+            .side a.logout {
+                color: #ff5555;
+            }
+
+            .bottom-nav { display: none; }
+        }
+
+        @media (max-width: 899px) {
+            .side { display: none; }
+
+            .brand h1 {
                 font-size: 22px;
             }
 
             .stats {
-                grid-template-columns: repeat(5, 1fr);
-                gap: 5px;
+                gap: 6px;
             }
 
             .card {
-                padding: 8px 3px;
-                font-size: 12px;
+                padding: 10px 4px;
+                border-radius: 14px;
+            }
+
+            .card .label {
+                font-size: 11px;
             }
 
             .card span {
-                font-size: 21px;
+                font-size: 24px;
+            }
+
+            .camera-head {
+                flex-wrap: wrap;
+            }
+
+            button {
+                width: 100%;
             }
         }
     </style>
 </head>
 
 <body>
-    <div class="dashboard">
-        <div class="header">
-            <h1>🎥 People Counting Dashboard</h1>
-            <div id="thaiTime" style="font-size:20px;color:#00ccff;margin:8px 0 14px 0;"></div>
+    <div class="app">
+        <aside class="side">
+            <div class="side-logo">🧠 People AI</div>
+            <a class="active" href="/">🏠 Dashboard</a>
+            <a href="#">📊 Reports</a>
+            <a href="/admin/users">👥 Users</a>
+            <a href="#">⚙️ Settings</a>
+            <a class="logout" href="/logout">🚪 Logout</a>
+        </aside>
 
-            <div id="status">Connecting...</div>
+        <main>
+            <section class="top">
+                <div class="brand">
+                    <h1>🎥 People Counting</h1>
+                    <div id="status" class="status-dot">Connecting...</div>
+                </div>
+                <div id="thaiTime">Loading time...</div>
+            </section>
 
-            <div class="stats">
-                <div class="card blue">👤<br>Person<span id="personCount">0</span></div>
-                <div class="card green">⬇️<br>IN<span id="inCount">0</span></div>
-                <div class="card red">⬆️<br>OUT<span id="outCount">0</span></div>
-                <div class="card blue">🏠<br>Current<span id="currentPeople">0</span></div>
-                <div class="card green">⚡<br>FPS<span id="fps">0</span></div>
-            </div>
-        </div>
+            <section class="stats">
+                <div class="card blue">
+                    <div class="label">👤 Person</div>
+                    <span id="personCount">0</span>
+                </div>
+                <div class="card green">
+                    <div class="label">⬇️ IN</div>
+                    <span id="inCount">0</span>
+                </div>
+                <div class="card red">
+                    <div class="label">⬆️ OUT</div>
+                    <span id="outCount">0</span>
+                </div>
+                <div class="card blue">
+                    <div class="label">🏠 Current</div>
+                    <span id="currentPeople">0</span>
+                </div>
+                <div class="card green">
+                    <div class="label">⚡ FPS</div>
+                    <span id="fps">0</span>
+                </div>
+            </section>
 
-        
-        
-        <div class="nav-menu" style="text-align:center;margin:14px 0;">
-            <a href="/" style="color:#00ccff;margin:0 12px;text-decoration:none;font-weight:bold;">Dashboard</a>
-            <a href="/admin/users" style="color:#00ccff;margin:0 12px;text-decoration:none;font-weight:bold;">Users</a>
-            <a href="/logout" style="color:#ff5555;margin:0 12px;text-decoration:none;font-weight:bold;">Logout</a>
-        </div>
+            <section class="camera-box">
+                <div class="camera-head">
+                    <div>📷 Mobile Camera <span class="live">● LIVE</span></div>
+                    <button onclick="switchCamera()">🔄 Switch Camera</button>
+                </div>
 
-<div class="toolbar">
-        
-            <button onclick="switchCamera()">🔄 สลับกล้อง</button>
-        </div>
-
-        <div class="camera-box">
-            <div class="camera-title">Live Camera : Mobile Camera</div>
-
-            <video id="video" autoplay playsinline></video>
-            <canvas id="canvas"></canvas>
-
-            <img id="result">
-        </div>
+                <video id="video" autoplay playsinline></video>
+                <canvas id="canvas"></canvas>
+                <img id="result">
+            </section>
+        </main>
     </div>
+
+    <nav class="bottom-nav">
+        <a class="active" href="/">🏠<br>Dashboard</a>
+        <a href="#">📊<br>Reports</a>
+        <a href="/admin/users">👥<br>Users</a>
+        <a href="/logout">🚪<br>Logout</a>
+    </nav>
 
     <script>
         const video = document.getElementById("video");
@@ -190,6 +311,23 @@
         let ws;
         let currentFacingMode = "environment";
         let sending = false;
+
+        function updateThaiTime() {
+            const now = new Date();
+            const options = {
+                timeZone: "Asia/Bangkok",
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+                hour12: false
+            };
+
+            document.getElementById("thaiTime").innerHTML =
+                "🕒 " + now.toLocaleString("th-TH", options) + " ICT";
+        }
 
         async function startCamera() {
             if (video.srcObject) {
@@ -218,24 +356,23 @@
             ws = new WebSocket(protocol + location.host + "/ws");
 
             ws.onopen = () => {
-                statusText.innerText = "✅ WebSocket Connected";
+                statusText.innerText = "● Connected";
                 statusText.style.color = "#00ff66";
             };
 
             ws.onclose = () => {
-                statusText.innerText = "❌ WebSocket Disconnected";
-                statusText.style.color = "red";
+                statusText.innerText = "● Disconnected";
+                statusText.style.color = "#ff5555";
                 setTimeout(connectWebSocket, 2000);
             };
 
             ws.onerror = () => {
-                statusText.innerText = "⚠️ WebSocket Error";
+                statusText.innerText = "● Error";
                 statusText.style.color = "orange";
             };
 
             ws.onmessage = (event) => {
                 sending = false;
-
                 const data = JSON.parse(event.data);
 
                 resultImg.src = data.image;
@@ -248,13 +385,8 @@
         }
 
         function sendFrame() {
-            if (!ws || ws.readyState !== WebSocket.OPEN || sending) {
-                return;
-            }
-
-            if (video.videoWidth === 0 || video.videoHeight === 0) {
-                return;
-            }
+            if (!ws || ws.readyState !== WebSocket.OPEN || sending) return;
+            if (video.videoWidth === 0 || video.videoHeight === 0) return;
 
             sending = true;
 
@@ -268,31 +400,12 @@
             ws.send(imageData);
         }
 
-        startCamera();
-        connectWebSocket();
-
-        setInterval(sendFrame, 250);
-    
-        function updateThaiTime() {
-            const now = new Date();
-
-            const options = {
-                timeZone: "Asia/Bangkok",
-                year: "numeric",
-                month: "2-digit",
-                day: "2-digit",
-                hour: "2-digit",
-                minute: "2-digit",
-                second: "2-digit",
-                hour12: false
-            };
-
-            document.getElementById("thaiTime").innerHTML =
-                "🕒 " + now.toLocaleString("th-TH", options) + " ICT";
-        }
-
         updateThaiTime();
         setInterval(updateThaiTime, 1000);
-        </script>
+
+        startCamera();
+        connectWebSocket();
+        setInterval(sendFrame, 250);
+    </script>
 </body>
 </html>
