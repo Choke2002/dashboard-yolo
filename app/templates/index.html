@@ -139,6 +139,7 @@
     <div class="dashboard">
         <div class="header">
             <h1>🎥 People Counting Dashboard</h1>
+            <div id="thaiTime" style="font-size:20px;color:#00ccff;margin:8px 0 14px 0;"></div>
 
             <div id="status">Connecting...</div>
 
@@ -151,7 +152,16 @@
             </div>
         </div>
 
-        <div class="toolbar"><a href="/logout" style="margin-right:10px;color:#00ccff;font-weight:bold;text-decoration:none;">Logout</a>
+        
+        
+        <div class="nav-menu" style="text-align:center;margin:14px 0;">
+            <a href="/" style="color:#00ccff;margin:0 12px;text-decoration:none;font-weight:bold;">Dashboard</a>
+            <a href="/admin/users" style="color:#00ccff;margin:0 12px;text-decoration:none;font-weight:bold;">Users</a>
+            <a href="/logout" style="color:#ff5555;margin:0 12px;text-decoration:none;font-weight:bold;">Logout</a>
+        </div>
+
+<div class="toolbar">
+        
             <button onclick="switchCamera()">🔄 สลับกล้อง</button>
         </div>
 
@@ -262,6 +272,27 @@
         connectWebSocket();
 
         setInterval(sendFrame, 250);
-    </script>
+    
+        function updateThaiTime() {
+            const now = new Date();
+
+            const options = {
+                timeZone: "Asia/Bangkok",
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+                hour12: false
+            };
+
+            document.getElementById("thaiTime").innerHTML =
+                "🕒 " + now.toLocaleString("th-TH", options) + " ICT";
+        }
+
+        updateThaiTime();
+        setInterval(updateThaiTime, 1000);
+        </script>
 </body>
 </html>
