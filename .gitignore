@@ -21,3 +21,9 @@ people_count.db
 # OS / Editor
 .DS_Store
 .vscode/
+
+# Backup files
+*_backup*/
+app_backup_*/
+*.bak
+*.bak_*
