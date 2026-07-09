@@ -106,3 +106,48 @@ def delete_user(user_id):
     cur.execute("DELETE FROM users WHERE id = ?", (user_id,))
     conn.commit()
     conn.close()
+
+def get_report_summary(date_str):
+    conn = get_conn()
+    conn.row_factory = sqlite3.Row
+    cur = conn.cursor()
+
+    cur.execute("""
+    SELECT
+        MAX(in_count) AS total_in,
+        MAX(out_count) AS total_out,
+        MAX(current_people) AS current_people,
+        MAX(current_people) AS peak_people
+    FROM count_logs
+    WHERE DATE(timestamp) = ?
+    """, (date_str,))
+
+    summary = cur.fetchone()
+
+    cur.execute("""
+    SELECT
+        strftime('%H:00', timestamp) AS hour,
+        MAX(in_count) AS in_count,
+        MAX(out_count) AS out_count,
+        MAX(current_people) AS current_people
+    FROM count_logs
+    WHERE DATE(timestamp) = ?
+    GROUP BY strftime('%H', timestamp)
+    ORDER BY hour
+    """, (date_str,))
+
+    hourly = cur.fetchall()
+
+    cur.execute("""
+    SELECT timestamp, camera, in_count, out_count, current_people
+    FROM count_logs
+    WHERE DATE(timestamp) = ?
+    ORDER BY id DESC
+    LIMIT 100
+    """, (date_str,))
+
+    logs = cur.fetchall()
+
+    conn.close()
+
+    return summary, hourly, logs

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Reports</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            background: #070b10;
+            color: white;
+            font-family: Arial, sans-serif;
+            padding: 14px;
+        }
+
+        .wrap {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .top, .box {
+            background: #111923;
+            border: 1px solid #203149;
+            border-radius: 18px;
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+
+        a {
+            color: #00ccff;
+            text-decoration: none;
+            font-weight: bold;
+            margin-right: 14px;
+        }
+
+        h1 {
+            margin-top: 0;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .card {
+            background: #0b1119;
+            border: 1px solid #203149;
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .card div {
+            color: #9fb3c8;
+            margin-bottom: 8px;
+        }
+
+        .card span {
+            font-size: 34px;
+            font-weight: bold;
+        }
+
+        .blue { color: #00ccff; }
+        .green { color: #00ff66; }
+        .red { color: #ff5555; }
+
+        input, button {
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid #203149;
+            background: #0b1119;
+            color: white;
+            font-size: 15px;
+        }
+
+        button {
+            background: #00ccff;
+            color: black;
+            font-weight: bold;
+            border: none;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid #203149;
+            text-align: left;
+        }
+
+        th {
+            color: #00ccff;
+        }
+
+        @media (max-width: 700px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            table {
+                font-size: 13px;
+            }
+
+            th, td {
+                padding: 7px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <div class="top">
+            <h1>📊 Reports</h1>
+
+            <p>
+                <a href="/">Dashboard</a>
+                <a href="/admin/users">Users</a>
+                <a href="/logout" style="color:#ff5555;">Logout</a>
+            </p>
+
+            <form method="get" action="/reports">
+                <input type="date" name="date" value="{{ date }}">
+                <button type="submit">Search</button>
+                <a href="/reports/export?date={{ date }}">Export CSV</a>
+            </form>
+        </div>
+
+        <div class="stats">
+            <div class="card">
+                <div>⬇️ Total IN</div>
+                <span class="green">{{ summary["total_in"] or 0 }}</span>
+            </div>
+
+            <div class="card">
+                <div>⬆️ Total OUT</div>
+                <span class="red">{{ summary["total_out"] or 0 }}</span>
+            </div>
+
+            <div class="card">
+                <div>🏠 Current</div>
+                <span class="blue">{{ summary["current_people"] or 0 }}</span>
+            </div>
+
+            <div class="card">
+                <div>🔥 Peak</div>
+                <span class="blue">{{ summary["peak_people"] or 0 }}</span>
+            </div>
+        </div>
+
+        <div class="box">
+            <h2>Hourly Chart</h2>
+            <canvas id="hourlyChart"></canvas>
+        </div>
+
+        <div class="box">
+            <h2>Latest Logs</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Camera</th>
+                        <th>IN</th>
+                        <th>OUT</th>
+                        <th>Current</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in logs %}
+                    <tr>
+                        <td>{{ row["timestamp"] }}</td>
+                        <td>{{ row["camera"] }}</td>
+                        <td>{{ row["in_count"] }}</td>
+                        <td>{{ row["out_count"] }}</td>
+                        <td>{{ row["current_people"] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const labels = [{% for h in hourly %}"{{ h['hour'] }}",{% endfor %}];
+        const inData = [{% for h in hourly %}{{ h['in_count'] or 0 }},{% endfor %}];
+        const outData = [{% for h in hourly %}{{ h['out_count'] or 0 }},{% endfor %}];
+        const currentData = [{% for h in hourly %}{{ h['current_people'] or 0 }},{% endfor %}];
+
+        new Chart(document.getElementById("hourlyChart"), {
+            type: "line",
+            data: {
+                labels: labels,
+                datasets: [
+                    { label: "IN", data: inData },
+                    { label: "OUT", data: outData },
+                    { label: "Current", data: currentData }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        labels: { color: "white" }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: "white" },
+                        grid: { color: "#203149" }
+                    },
+                    y: {
+                        ticks: { color: "white" },
+                        grid: { color: "#203149" },
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

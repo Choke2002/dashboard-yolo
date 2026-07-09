@@ -9,6 +9,7 @@ from app.auth.routes import router as auth_router
 from app.auth.admin_routes import router as admin_router
 from app.dashboard.routes import router as dashboard_router
 from app.dashboard.websocket import router as websocket_router
+from app.reports.routes import router as reports_router
 
 app = FastAPI(
     title="Chok People Counting Dashboard",
@@ -34,6 +35,7 @@ app.include_router(auth_router)
 app.include_router(admin_router)
 app.include_router(dashboard_router)
 app.include_router(websocket_router)
+app.include_router(reports_router)
 
 @app.get("/health")
 def health():
